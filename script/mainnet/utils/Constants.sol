@@ -20,7 +20,7 @@ address constant LEGACY_TELCOIN_BASE = 0x09bE1692ca16e06f536F0038fF11D1dA8524aDB
 uint256 constant ETH_MAINNET_CHAIN_ID = 1;
 uint256 constant BASE_MAINNET_CHAIN_ID = 8453;
 uint256 constant POLYGON_MAINNET_CHAIN_ID = 137;
-// uint256 constant TELCOIN_NETWORK_CHAIN_ID = TODO;
+uint256 constant TELCOIN_NETWORK_CHAIN_ID = 731;
 
 // -------------
 // Layer Zero V2
@@ -49,6 +49,7 @@ address constant ETH_MAINNET_DVN_NETHERMIND = 0xa59BA433ac34D2927232918Ef5B2eaAf
 address constant ETH_MAINNET_DVN_CANARY = 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd;
 address constant ETH_MAINNET_DVN_DEUTSCHE_TELEKOM = 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4;
 address constant ETH_MAINNET_DVN_FCAT = 0xc61aF5706b80Ca941a0aAb1C7B3D7a953E4dD8C4;
+address constant ETH_MAINNET_DVN_HORIZEN = 0x380275805876Ff19055EA900CDb2B46a94ecF20D; // Telcoin Network lane only
 
 // Base Mainnet
 
@@ -64,6 +65,7 @@ address constant BASE_MAINNET_DVN_NETHERMIND = 0xcd37CA043f8479064e10635020c65Ff
 address constant BASE_MAINNET_DVN_CANARY = 0x554833698Ae0FB22ECC90B01222903fD62CA4B47;
 address constant BASE_MAINNET_DVN_DEUTSCHE_TELEKOM = 0xc2A0C36f5939A14966705c7Cec813163FaEEa1F0;
 address constant BASE_MAINNET_DVN_FCAT = 0xEaE72C81F3FCe1313EeeE26717F42af91E178516;
+address constant BASE_MAINNET_DVN_HORIZEN = 0xa7b5189bcA84Cd304D8553977c7C614329750d99; // Telcoin Network lane only
 
 // Polygon Mainnet
 
@@ -79,11 +81,24 @@ address constant POLYGON_MAINNET_DVN_NETHERMIND = 0x31F748a368a893Bdb5aBB67ec95F
 address constant POLYGON_MAINNET_DVN_CANARY = 0x13feb7234Ff60A97af04477d6421415766753Ba3;
 address constant POLYGON_MAINNET_DVN_DEUTSCHE_TELEKOM = 0x5CcCb8DE6Cdba9D2Af9d84465653af7390FDf9Dd;
 address constant POLYGON_MAINNET_DVN_FCAT = 0x14206011d192E4F41D694d21ac599D0e88c2c12A;
+address constant POLYGON_MAINNET_DVN_HORIZEN = 0x25e0e650a78e6304A3983Fc4b7Ffc6544b1bEea6; // Telcoin Network lane only
 
-// Telcoin Network (Main Chain — NativeBridge)
-// address constant TELCOIN_NETWORK_LZ_ENDPOINT_V2 = address(0); // TODO
-// uint32 constant TELCOIN_NETWORK_LZ_CHAIN_ID_V2 = 0; // TODO
-// address constant TELCOIN_NETWORK_LZ_DVN = address(0); // TODO
-// address constant TELCOIN_NETWORK_LZ_EXECUTOR = address(0); // TODO
-// address constant TELCOIN_NETWORK_LZ_SEND_ULN_302 = address(0); // TODO
-// address constant TELCOIN_NETWORK_LZ_RECEIVE_ULN_302 = address(0); // TODO
+// Telcoin Network (main chain - TEL is the native gas token, NativeBridge)
+// Source: LayerZero metadata API, chainKey "telcoin". Endpoint/libraries/executor and every
+// DVN's lane support (dstConfig) verified on-chain 2026-12-16. Unlike the satellites, the
+// endpoint is NOT at the canonical 0x1a44... address.
+
+address constant TELCOIN_NETWORK_LZ_ENDPOINT_V2 = 0xc37378055BACBf955F2ED810190C269a4C0b323F;
+uint32 constant TELCOIN_NETWORK_LZ_CHAIN_ID_V2 = 30469;
+
+address constant TELCOIN_NETWORK_LZ_EXECUTOR = 0xCbF98E107f750042fFa4C95872e7F3aBc35B21b6;
+address constant TELCOIN_NETWORK_LZ_SEND_ULN_302 = 0xDb34b3328b3312cA7a818F968D6Dc2F1b78De435;
+address constant TELCOIN_NETWORK_LZ_RECEIVE_ULN_302 = 0x4D805d4CB445E11AA479A35860C80c0f3E1aB7Fd;
+
+// LayerZero's metadata names the Nethermind-id DVN "Twinstake" (same operator id, rebranded);
+// the constant keeps the NETHERMIND name used for the satellites.
+address constant TELCOIN_NETWORK_DVN_LAYERZERO_LABS = 0x8D77D35604A9f37f488E41D1d916b2A0088F82Dd;
+address constant TELCOIN_NETWORK_DVN_NETHERMIND = 0x45e8eF56307162ABf75da38eF42D9D87B3091562;
+address constant TELCOIN_NETWORK_DVN_CANARY = 0x6D4fc4bD9f9C29086e2Aa67d4C81F32D2E0F285c;
+address constant TELCOIN_NETWORK_DVN_HORIZEN = 0x598583597B856aA02014dab9B7A384F1a5399dB8;
+// Deutsche Telekom and FCAT: no Telcoin Network deployment / lane support as of 2026-12-16.
