@@ -78,7 +78,7 @@ abstract contract BaseConfigureDVNs is DeployBase {
 
     /// @dev Iterates each chain, collects all DVN/Executor/EnforcedOption config into one batch,
     ///      and proposes a single MultiSend Safe transaction per chain.
-    function run() public {
+    function run() public virtual {
         uint256 chainCount = allChains.length;
 
         console.log("=== Configure All DVNs (Safe) ===");
