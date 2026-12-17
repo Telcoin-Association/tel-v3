@@ -24,10 +24,16 @@ Order:
    pre-funded with 0.3 TEL. Idempotent; verifies the runtime codehash against
    the Ethereum mainnet deployment
    (`0xbd8a7ea8cfca7b4e5f5041d7d4b17bc317c5ce42cfbc42066a00cf26b43eb53f`).
-2. (planned) replay the deployer Safe `0x6012dBcb…eB03` via
-   `SafeProxyFactory.createProxyWithNonce` with the original initializer.
-3. (planned) deploy MultiSendCallOnly v1.4.1 and register its address for
-   chain 2017 in our safe-utils fork.
+2. `1_DeployMultiSendCallOnly.s.sol` — HISTORICAL. Executed from the genesis governance Safe
+   before Adiri had the canonical Safe v1.4.1 contracts. No longer needed.
+3. `2_DeployNativeBridge.s.sol` — deploys NativeBridge from the deployer Safe
+   `0x6012dBcb…eB03` (now live on Adiri, same owners/threshold as every other chain) at the
+   shared `0x6A7E…6a7e` address, grants pause roles, peers Ethereum Sepolia and pins the
+   LayerZero config. Uses `script/utils/SafeLocal.s.sol` (`simulate()` / `show()` /
+   `approve()` / `execute()`), since Adiri has no Safe Transaction Service. Each approving
+   owner needs a little TEL on Adiri for the `approveHash` transaction.
+4. `script/testnet/write/ConfigureAdiriLane.s.sol` — the Ethereum Sepolia side of the lane
+   (normal Safe Transaction Service flow).
 
 Per the CreateX README, after a successful deploy we should open a PR against
 pcaversaccio/createx adding Adiri to `deployments/deployments.json`.
