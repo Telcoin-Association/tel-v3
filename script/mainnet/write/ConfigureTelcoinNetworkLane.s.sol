@@ -24,14 +24,13 @@ import "../utils/Constants.sol";
 ///         NativeBridge is deployed, verified and its native TEL reserve is funded.
 ///
 ///         The DVN providers and confirmations here MUST match 1_DeployNativeBridge.s.sol.
-///         DVN SET - DIRECTIONAL (decided 2026-12-17):
-///           satellite -> Telcoin Network: required {LayerZero Labs, Canary, Nethermind
-///             (Twinstake), Horizen}, 4 of 4. Set here as the satellite SEND config.
-///           Telcoin Network -> satellite: required {LayerZero Labs, Nethermind (Twinstake),
-///             Horizen}, 3 of 3. Set here as the satellite RECEIVE config. Canary is excluded
-///             in this direction only: it verifies messages arriving on Telcoin Network but was
-///             not attesting messages that originate there (an RPC issue on its side). Interim -
-///             restore Canary here and in telcoin-network/2_UpdateOutboundDVNs.s.sol once fixed.
+///         DVN SET: required {LayerZero Labs, Canary, Nethermind (Twinstake), Horizen}, 4 of 4,
+///         in BOTH directions (satellite SEND and satellite RECEIVE config).
+///         History: from 2026-12-17 the Telcoin Network -> satellite direction ran 3 of 3
+///         without Canary, which was not attesting messages that originate on Telcoin Network
+///         (an RPC issue on its side). Canary fixed its node and was restored on 2026-12-18.
+///         When restoring, execute telcoin-network/3_RestoreOutboundCanary.s.sol FIRST and let
+///         in-flight messages land before executing these batches (see that script).
 ///         Deutsche Telekom and FCAT do not service Telcoin Network. The satellite <-> satellite
 ///         lanes keep the production mesh set in 2_ConfigureDVNs.s.sol; only the Telcoin Network
 ///         lane is touched here.
@@ -57,17 +56,13 @@ contract ConfigureTelcoinNetworkLane is BaseConfigureDVNs {
     uint256 constant SATELLITE_COUNT = 3;
     uint256 constant TELCOIN_NETWORK = 3;
 
-    /// @dev Per satellite (same index as allChains): DVNs required on RECEIVE for messages that
-    ///      originate on Telcoin Network. The ChainConfig.requiredDVNs arrays are the SEND set.
-    address[][] internal _fromTelcoinNetworkDVNs;
-
     function setUp() public {
         _initializeSafeMultiSig();
 
         _maxMessageSize = 10000;
 
-        // Satellites: DVN arrays are the SEND set for the Telcoin Network lane (this script
-        // configures no other lane); the receive set is _fromTelcoinNetworkDVNs. Confirmations / minDstGas match 2_ConfigureDVNs.s.sol.
+        // Satellites: DVN arrays are the SEND and RECEIVE set for the Telcoin Network lane (this
+        // script configures no other lane). Confirmations / minDstGas match 2_ConfigureDVNs.s.sol.
         allChains.push(
             _satellite(
                 "ethereum",
@@ -117,16 +112,6 @@ contract ConfigureTelcoinNetworkLane is BaseConfigureDVNs {
             )
         );
 
-        _fromTelcoinNetworkDVNs.push(
-            _sorted(ETH_MAINNET_DVN_LAYERZERO_LABS, ETH_MAINNET_DVN_NETHERMIND, ETH_MAINNET_DVN_HORIZEN)
-        );
-        _fromTelcoinNetworkDVNs.push(
-            _sorted(BASE_MAINNET_DVN_LAYERZERO_LABS, BASE_MAINNET_DVN_NETHERMIND, BASE_MAINNET_DVN_HORIZEN)
-        );
-        _fromTelcoinNetworkDVNs.push(
-            _sorted(POLYGON_MAINNET_DVN_LAYERZERO_LABS, POLYGON_MAINNET_DVN_NETHERMIND, POLYGON_MAINNET_DVN_HORIZEN)
-        );
-
         // Telcoin Network: only eid / confirmations / minDstGas are consumed here (as the
         // remote end of each lane).
         ChainConfig memory tn;
@@ -165,9 +150,7 @@ contract ConfigureTelcoinNetworkLane is BaseConfigureDVNs {
             _collectSendConfig(chain, tn, bridge);
 
             console.log("  Pathway: telcoin-network -> %s (receive)", chain.chainName);
-            ChainConfig memory receiving = allChains[i];
-            receiving.requiredDVNs = _fromTelcoinNetworkDVNs[i];
-            _collectReceiveConfig(tn, receiving, bridge);
+            _collectReceiveConfig(tn, chain, bridge);
 
             // Satellite <-> satellite enforced options are already set and are skipped.
             _collectEnforcedOptions(i, allChains.length, bridge);
@@ -216,12 +199,6 @@ contract ConfigureTelcoinNetworkLane is BaseConfigureDVNs {
     function _sorted(address a, address b, address c, address d) internal pure returns (address[] memory dvns) {
         dvns = new address[](4);
         (dvns[0], dvns[1], dvns[2], dvns[3]) = (a, b, c, d);
-        _sort(dvns);
-    }
-
-    function _sorted(address a, address b, address c) internal pure returns (address[] memory dvns) {
-        dvns = new address[](3);
-        (dvns[0], dvns[1], dvns[2]) = (a, b, c);
         _sort(dvns);
     }
 
