@@ -29,6 +29,8 @@ import "../utils/Roles.sol";
 ///         three providers. Either order is safe: a message sent in between simply waits until
 ///         the receiving side accepts three signatures.
 ///
+///         HISTORICAL: executed 2026-12-17, reversed by 3_RestoreOutboundCanary.s.sol.
+///
 ///         One endpoint.setConfig call covering all three lanes; no MultiSend needed.
 ///         See SafeLocalBase for simulate() / show() / approve() / execute().
 contract UpdateOutboundDVNs is SafeLocalBase {
