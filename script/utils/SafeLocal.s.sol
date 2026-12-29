@@ -58,7 +58,8 @@ interface ISafeLocal {
 ///            Signers WITHOUT this repo can equivalently run:
 ///              cast send <safe> "approveHash(bytes32)" <hash> --trezor --rpc-url <rpc>
 ///
-///         3. Execute (anyone with gas, once approvals >= threshold):
+///         3. Execute (anyone with gas, once approvals >= threshold; if the sender is itself an
+///            owner it counts as one approval, so a threshold-1 Safe needs no approve() step):
 ///            forge script <child> --sig "execute()" --rpc-url <rpc> \
 ///              --trezor --mnemonic-derivation-paths "m/44'/60'/0'/0/0" --broadcast
 ///
@@ -193,7 +194,10 @@ abstract contract SafeLocalBase is Script {
         bytes memory sigs;
         uint256 count;
         for (uint256 i; i < owners.length && count < threshold; ++i) {
-            if (ISafeLocal(_safe()).approvedHashes(owners[i], h) == 1) {
+            // Safe accepts an approved-hash signature from the owner that sends execTransaction
+            // without a prior approveHash, so the executing owner counts as one approval. For a
+            // threshold-1 Safe this makes execute() a single transaction.
+            if (ISafeLocal(_safe()).approvedHashes(owners[i], h) == 1 || owners[i] == msg.sender) {
                 // Approved-hash signature: r = owner (padded), s = 0, v = 1
                 sigs = abi.encodePacked(sigs, bytes32(uint256(uint160(owners[i]))), bytes32(0), uint8(1));
                 ++count;
